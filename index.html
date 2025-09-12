@@ -907,93 +907,7 @@
   function escapeHtml(text){ if(!text) return ''; return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
   function formatCurrency(num) { if(num===undefined || num===null) return '-'; return num + 'د.ل'; }
 
-  // Initial sample data (only added if no data exists)
-  if (pilgrims.length === 0) {
-    saveDataToStorage();
-    pilgrims.push({
-    name: 'محمد أحمد عبدالله',
-    passport: 'A12345678',
-    level: 'فئة أ',
-    duration: '7 أيام',
-    hotel_makkah: 'فندق النجمة',
-    hotel_madinah: 'فندق البدر',
-    trip_date: '2023-05-15',
-    airport: 'مطار الملك',
-    ticket_type: 'ذهاب وعودة',
-    phone: '966501234567',
-    transport: 'باص',
-    extra: 'لا',
-    notes: '',
-    price_usd: 0,
-    price_local: 5000,
-    paid: 2500,
-    remaining: 2500,
-    bank: '',
-    cheque: '',
-    rooms_count: 1,
-    rooms: ['زوجية'],
-    companions: [
-      {name: 'أحمد محمد', passport: 'B87654321'},
-      {name: 'سارة محمد', passport: 'C76543210'}
-    ]
-  });
 
-    pilgrims.push({
-    name: 'فاطمة خالد محمد',
-    passport: 'B98765432',
-    level: 'فئة ب',
-    duration: '3 أيام',
-    hotel_makkah: 'فندق الراحة',
-    hotel_madinah: 'فندق السلام',
-    trip_date: '2023-05-15',
-    airport: '',
-    ticket_type: '',
-    phone: '966559876543',
-    transport: '',
-    extra: '',
-    notes: '',
-    price_usd: 0,
-    price_local: 3500,
-    paid: 3500,
-    remaining: 0,
-    bank: '',
-    cheque: '',
-    rooms_count: 1,
-    rooms: ['مفردة'],
-    companions: []
-  });
-
-    pilgrims.push({
-    name: 'علي سعيد حسن',
-    passport: 'C45678901',
-    level: 'فئة ج',
-    duration: '10 أيام',
-    hotel_makkah: 'فندق القمر',
-    hotel_madinah: 'فندق النجوم',
-    trip_date: '2023-06-20',
-    airport: 'مطار الأمير',
-    ticket_type: 'ذهاب وعودة',
-    phone: '966502345678',
-    transport: 'باص',
-    extra: 'وجبة إفطار',
-    notes: 'لديه حساسية من المكسرات',
-    price_usd: 0,
-    price_local: 6000,
-    paid: 3000,
-    remaining: 3000,
-    bank: 'البنك الأهلي',
-    cheque: '123456',
-    rooms_count: 2,
-    rooms: ['زوجية', 'ثلاثية'],
-    companions: [
-      {name: 'ليلى علي', passport: 'D34567890'},
-      {name: 'خالد علي', passport: 'E23456789'},
-      {name: 'نور علي', passport: 'F12345678'}
-    ]
-  });
-
-  saveDataToStorage();
-}
 
 // Load data on page load
 window.addEventListener('load', () => {
@@ -1002,5 +916,43 @@ window.addEventListener('load', () => {
   renderFinanceTable();
 });
 </script>
+<script type="module">
+  // Firebase imports
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, onSnapshot } 
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // ✅ مفاتيح مشروعك
+  const firebaseConfig = {
+    apiKey: "AIzaSyCruQTijtvF5HqGaSvKoAyCeLwWyyLIDd0",
+    authDomain: "tarek88-5691c.firebaseapp.com",
+    projectId: "tarek88-5691c",
+    storageBucket: "tarek88-5691c.firebasestorage.app",
+    messagingSenderId: "632977435671",
+    appId: "1:632977435671:web:f11e2346ffb44b9f560052",
+    measurementId: "G-S50EJ6HFXV"
+  };
+
+  // ✅ تهيئة Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // مثال: إضافة حاج
+  async function addPilgrim(pilgrim) {
+    await addDoc(collection(db, "pilgrims"), pilgrim);
+    console.log("تمت الإضافة:", pilgrim);
+  }
+
+  // مثال: متابعة التغيرات في الحجاج (Realtime)
+  onSnapshot(collection(db, "pilgrims"), (snapshot) => {
+    const pilgrims = [];
+    snapshot.forEach((doc) => {
+      pilgrims.push({ id: doc.id, ...doc.data() });
+    });
+    console.log("بيانات الحجاج الآن:", pilgrims);
+    // تقدر تنادي renderTable(pilgrims) هنا
+  });
+</script>
+
 </body>
 </html>
