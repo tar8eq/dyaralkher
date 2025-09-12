@@ -32,7 +32,7 @@
   <header class="bg-white shadow-md sticky top-0 z-50">
     <div class="container mx-auto px-4 py-4">
       <div class="flex justify-center items-center">
-        <h1 class="text-2xl md:text-3xl font-bold text-orange-800 text-center">نظام إدارة الحج والعمرة ديار الخير زليتن</h1>
+        <h1 class="text-2xl md:text-3xl font-bold text-orange-800 text-center">نظام إدارة الحج والعمرة ديار الخير</h1>
       </div>
     </div>
   </header>
@@ -337,9 +337,14 @@
 <script>
   feather.replace();
 
-  // Data store (in-memory)
-  let pilgrims = [];
-  let trips = [];
+  // Data store (using localStorage)
+  let pilgrims = JSON.parse(localStorage.getItem('pilgrims')) || [];
+  let trips = JSON.parse(localStorage.getItem('trips')) || [];
+
+  function saveDataToStorage() {
+    localStorage.setItem('pilgrims', JSON.stringify(pilgrims));
+    localStorage.setItem('trips', JSON.stringify(trips));
+  }
 
   // Helpers
   function showSection(id) {
@@ -493,12 +498,15 @@
 
     if (editingIndex === null) {
       pilgrims.push(data);
+      saveDataToStorage();
       alert('تمت إضافة الحاج/المعتمر');
     } else {
       pilgrims[editingIndex] = data;
+      saveDataToStorage();
       alert('تم تحديث بيانات الحاج/المعتمر');
     }
 
+    saveDataToStorage();
     closeModal();
     renderTable();
     renderTripsTable();
@@ -753,6 +761,7 @@
   function deletePilgrim(index) {
     if (!confirm('هل أنت متأكد من الحذف؟')) return;
     pilgrims.splice(index,1);
+    saveDataToStorage();
     renderTable();
     renderTripsTable();
     renderFinanceTable();
@@ -898,8 +907,10 @@
   function escapeHtml(text){ if(!text) return ''; return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
   function formatCurrency(num) { if(num===undefined || num===null) return '-'; return num + 'د.ل'; }
 
-  // Initial sample data
-  pilgrims.push({
+  // Initial sample data (only added if no data exists)
+  if (pilgrims.length === 0) {
+    saveDataToStorage();
+    pilgrims.push({
     name: 'محمد أحمد عبدالله',
     passport: 'A12345678',
     level: 'فئة أ',
@@ -927,7 +938,7 @@
     ]
   });
 
-  pilgrims.push({
+    pilgrims.push({
     name: 'فاطمة خالد محمد',
     passport: 'B98765432',
     level: 'فئة ب',
@@ -952,7 +963,7 @@
     companions: []
   });
 
-  pilgrims.push({
+    pilgrims.push({
     name: 'علي سعيد حسن',
     passport: 'C45678901',
     level: 'فئة ج',
@@ -981,9 +992,15 @@
     ]
   });
 
+  saveDataToStorage();
+}
+
+// Load data on page load
+window.addEventListener('load', () => {
   renderTable();
   renderTripsTable();
   renderFinanceTable();
+});
 </script>
 </body>
 </html>
