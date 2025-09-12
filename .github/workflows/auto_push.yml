@@ -23,6 +23,10 @@ jobs:
         run: |
           git config --global user.name "GitHub Actions"
           git config --global user.email "actions@github.com"
-          git add .
-          git commit -m "Auto update from workflow" || echo "No changes to commit"
-          git push
+          
+          # تحقق إذا هناك تغييرات قبل عمل commit
+          git diff-index --quiet HEAD || git commit -m "Auto update from workflow"
+          
+          # دفع التعديلات فقط إذا كان هناك commit جديد
+          git diff-index --quiet HEAD || git push
+
